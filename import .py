@@ -25,25 +25,27 @@ def db_connection():
         return None
     
 
-db_connection()
 
 csv_folder = "./dataset"
 
-for file in os.listdir(csv_folder):
-    if file.endswith(".csv"):
-        table_name = os.path.splitext(file)[0]
-        df = pd.read_csv(os.path.join(csv_folder, file))
+def import_csv_to_mysql(csv_folder):
+    for file in os.listdir(csv_folder):
+        if file.endswith(".csv"):
+            table_name = os.path.splitext(file)[0].replace(" ", "_")
+            df = pd.read_csv(os.path.join(csv_folder, file))
 
-        print(f"Loading data from '{file}' into table '{table_name}'...")
+            print(f"Loading data from '{file}' into table '{table_name}'...")
 
+            df.to_sql(
+        
+            name=table_name,
+            con=engine,
+            if_exists="replace",   # replace table if it exists
+            index=False            )
 
-df.to_sql(
-    
-    name=table_name,
-    con=engine,
-    if_exists="replace",   # replace table if it exists
-    index=False            )
-print(f"Data loaded successfully into table '{table_name}'")
+            print(f"Data loaded successfully into table '{table_name}'")
+            
+db_connection()
 
-
+import_csv_to_mysql(csv_folder)
 
